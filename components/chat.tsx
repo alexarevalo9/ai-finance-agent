@@ -50,7 +50,6 @@ const Chat: React.FC<ChatProps> = ({
   const [isTyping, setIsTyping] = useState(false);
   const [botResponseCount, setBotResponseCount] = useState(1); // Start with 1 due to initial message
   const [showSummary, setShowSummary] = useState(false);
-  const [summaryCollapsed, setSummaryCollapsed] = useState(false);
   const [isGeneratingAnalysis, setIsGeneratingAnalysis] = useState(false);
   const [analysisGenerationComplete, setAnalysisGenerationComplete] =
     useState(false);
@@ -143,15 +142,6 @@ const Chat: React.FC<ChatProps> = ({
     });
   };
 
-  const handleGenerateAnalysis = () => {
-    // Start the analysis generation process and collapse the summary
-    setIsGeneratingAnalysis(true);
-    setSummaryCollapsed(true);
-
-    // Auto-scroll after starting generation
-    setTimeout(() => scrollToBottom(), 200);
-  };
-
   const handleStepComplete = (stepIndex: number) => {
     const completedSteps = stepIndex + 1;
 
@@ -183,11 +173,6 @@ const Chat: React.FC<ChatProps> = ({
 
     // Auto-scroll when analysis completes
     setTimeout(() => scrollToBottom(), 200);
-  };
-
-  const handleContinueConversation = () => {
-    // Only hide summary if continuing conversation, but keep it in history
-    setShowSummary(false);
   };
 
   return (

@@ -771,7 +771,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
     return (
       <div className='grid grid-cols-2 gap-4'>
         {/* Personal Info */}
-        {userData.personalInfo && typeof userData.personalInfo === 'object' && (
+        {!!userData.personalInfo && typeof userData.personalInfo === 'object' && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <User className='w-4 h-4 text-blue-600' />
@@ -795,7 +795,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         )}
 
         {/* Income Summary */}
-        {userData.incomes && Array.isArray(userData.incomes) && (
+        {!!userData.incomes && Array.isArray(userData.incomes) && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <svg
@@ -852,7 +852,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         )}
 
         {/* Expenses Summary */}
-        {userData.expenses && Array.isArray(userData.expenses) && (
+        {!!userData.expenses && Array.isArray(userData.expenses) && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <svg
@@ -906,7 +906,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         )}
 
         {/* Debts Summary */}
-        {userData.debts && Array.isArray(userData.debts) && (
+        {!!userData.debts && Array.isArray(userData.debts) && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <svg
@@ -957,7 +957,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         )}
 
         {/* Savings Summary */}
-        {userData.savings && Array.isArray(userData.savings) && (
+        {!!userData.savings && Array.isArray(userData.savings) && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <svg
@@ -1010,7 +1010,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         )}
 
         {/* Goals Summary */}
-        {userData.goals && Array.isArray(userData.goals) && (
+        {!!userData.goals && Array.isArray(userData.goals) && (
           <div className='bg-white rounded-lg p-4 border border-gray-200'>
             <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
               <svg
@@ -1041,7 +1041,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
                           {String(goal.type || '')}
                         </div>
                       </div>
-                      {goal.targetAmount &&
+                      {!!goal.targetAmount &&
                         !isNaN(Number(goal.targetAmount)) && (
                           <div className='text-right ml-2'>
                             <div className='font-medium text-gray-900'>
