@@ -1,5 +1,6 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
+import { toMonthlyAmount } from '../../lib/income';
 
 // Input schema for financial profile data
 const FinancialProfileInputSchema = z.object({
@@ -134,7 +135,7 @@ function generateFinancialHealthReport(
 ) {
   // Calculate totals
   const totalMonthlyIncome = profile.incomes.reduce(
-    (sum, income) => sum + income.amount,
+    (sum, income) => sum + toMonthlyAmount(income.amount, income.frequency),
     0
   );
   const totalMonthlyExpenses = profile.expenses.reduce(

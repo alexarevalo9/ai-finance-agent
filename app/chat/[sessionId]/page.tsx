@@ -14,7 +14,7 @@ export default function ChatSessionPage() {
   const sessionId = params.sessionId as string;
 
   const [chatSession, setChatSession] = useState<ChatSession | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [, setUserProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const initializingRef = useRef<string | null>(null); // Track which sessionId is being initialized
@@ -88,7 +88,6 @@ export default function ChatSessionPage() {
       // Mark session as completed
       await ChatService.markSessionCompleted(chatSession.id);
 
-      console.log('✅ Profile completed successfully:', profileData);
       // Keep user in chat to see results - no redirect needed
       // The FinancialProfileCollection component will handle the completion UI
     } catch (error) {
@@ -148,10 +147,6 @@ export default function ChatSessionPage() {
       </div>
     );
   }
-
-  // Debug log for development
-  console.log('User Profile:', userProfile);
-  console.log('Chat Session:', chatSession);
 
   return (
     <div className='h-screen'>

@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
+import { toMonthlyAmount } from '@/lib/income';
 
 // Import the underlying function directly to avoid Mastra execution context issues
 function generateFinancialHealthReport(profile: any) {
   // Calculate totals
   const totalMonthlyIncome = profile.incomes.reduce(
-    (sum: number, income: any) => sum + income.amount,
+    (sum: number, income: any) =>
+      sum + toMonthlyAmount(income.amount, income.frequency),
     0
   );
   const totalMonthlyExpenses = profile.expenses.reduce(
@@ -221,14 +223,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.log('🚀 Generating financial health report...');
-    console.log('📊 Profile data:', JSON.stringify(profileData, null, 2));
-
     // Generate the financial health report directly
     const reportData = generateFinancialHealthReport(profileData);
-
-    console.log('✅ Financial health report generated successfully');
-    console.log('📋 Report data:', reportData);
 
     // Generate a narrative summary based on the results
     const narrative = generateNarrativeSummary(reportData);

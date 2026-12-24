@@ -38,8 +38,6 @@ const FinancialAnalysis: React.FC<FinancialAnalysisProps> = ({
       return null;
     }
 
-    console.log('reportData==>', reportData);
-
     const healthReport = reportData as FinancialHealthReport;
 
     // Calculate monthly growth from projections
@@ -126,12 +124,6 @@ const FinancialAnalysis: React.FC<FinancialAnalysisProps> = ({
   };
 
   const analysisData = getAnalysisData();
-
-  // Debug: log the real report data when available
-  if (reportData) {
-    console.log('📊 Financial Health Report Data:', reportData);
-    console.log('🔄 Transformed Analysis Data:', analysisData);
-  }
 
   const getStatusIcon = (status: string) => {
     switch (status) {

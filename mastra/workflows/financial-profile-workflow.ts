@@ -113,8 +113,6 @@ const collectFinancialProfile = createStep({
       },
     ]);
 
-    console.log('==========>>>', response.text);
-
     return {
       userId: inputData.userId,
       sessionId,

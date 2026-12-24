@@ -1,12 +1,13 @@
 import { openai } from '@ai-sdk/openai';
 import { generateText } from 'ai';
 import { NextResponse } from 'next/server';
+import { rejectUnauthenticated } from '@/lib/supabase/require-user';
 
 export async function POST(request: Request) {
-  const { conversationHistory = [], sessionId } = await request.json();
+  const unauthorized = await rejectUnauthenticated(request);
+  if (unauthorized) return unauthorized;
 
-  console.log('conversationHistory==>', conversationHistory);
-  console.log('sessionId=', sessionId);
+  const { conversationHistory = [], sessionId } = await request.json();
 
   const result = await generateText({
     model: openai('gpt-4o'),
@@ -122,7 +123,7 @@ Please fill out the following fields:
 
 STEP-BY-STEP PROCESS:
 1. personal-info: Collect name, age, location, family status
-2. incomes: Collect all income sources with amounts and frequency
+2. incomes: Collect all income sources with amounts and frequency. The frequency must be one of: weekly, biweekly, semimonthly, monthly, quarterly, yearly
 3. expenses: Collect monthly expenses by category
 4. debts: Collect all debt obligations
 5. savings: Collect all savings and investments

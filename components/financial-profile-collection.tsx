@@ -14,6 +14,8 @@ import {
   FinancialRecordsService,
 } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth/context';
+import { toMonthlyAmount } from '@/lib/income';
+import { authorizedPost } from '@/lib/supabase/authorized-post';
 import { useParams } from 'next/navigation';
 import FinancialRecordsUpload from '@/components/financial-records-upload';
 
@@ -107,7 +109,6 @@ const parseTaggedData = (content: string): ExtractedMessageData => {
     if (userDataContent) {
       try {
         extractedData.userData = JSON.parse(userDataContent);
-        console.log('📊 Extracted User Data:', extractedData.userData);
       } catch (error) {
         console.error('Error parsing user-data JSON:', error);
       }
@@ -118,7 +119,6 @@ const parseTaggedData = (content: string): ExtractedMessageData => {
     if (stepDataContent) {
       try {
         extractedData.stepData = JSON.parse(stepDataContent);
-        console.log('📈 Extracted Step Data:', extractedData.stepData);
       } catch (error) {
         console.error('Error parsing step-data JSON:', error);
       }
@@ -128,7 +128,6 @@ const parseTaggedData = (content: string): ExtractedMessageData => {
     const userInputContent = extractTagContent(content, 'user-input');
     if (userInputContent) {
       extractedData.userInput = userInputContent;
-      console.log('💬 Extracted User Input Template:', extractedData.userInput);
     }
 
     // Extract report-data
@@ -136,7 +135,6 @@ const parseTaggedData = (content: string): ExtractedMessageData => {
     const reportDataContent = extractTagContent(content, 'report-data');
     if (reportDataContent) {
       extractedData.reportData = JSON.parse(reportDataContent);
-      console.log('📈 Extracted Report Data:', extractedData.reportData);
     }
 
     // Extract report-narrative
@@ -147,10 +145,6 @@ const parseTaggedData = (content: string): ExtractedMessageData => {
     );
     if (reportNarrativeContent) {
       extractedData.reportNarrative = reportNarrativeContent;
-      console.log(
-        '📈 Extracted Report Narrative:',
-        extractedData.reportNarrative
-      );
     }
 
     // Remove all tags from the content for display
@@ -207,8 +201,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
   // Use the sessionId from props or route params
   const actualSessionId = propSessionId || routeSessionId;
 
-  console.log('messages', messages);
-
   // Save chat message to conversation history
   const saveChatMessage = async (
     content: string,
@@ -263,7 +255,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
   // Handle file upload and record parsing
   const handleFileRecordsParsed = (records: Record<string, unknown>[]) => {
     setParsedRecords(records);
-    console.log('📊 Parsed financial records:', records.length, 'records');
   };
 
   const handleFileSelected = (file: File | null) => {
@@ -331,16 +322,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
       }));
 
       // Insert records to database
-      const insertedRecords = await FinancialRecordsService.insertRecords(
-        recordsToInsert,
-        batchId
-      );
-
-      console.log(
-        '✅ Successfully uploaded financial records:',
-        insertedRecords.length,
-        'records'
-      );
+      await FinancialRecordsService.insertRecords(recordsToInsert, batchId);
 
       return true;
     } catch (error) {
@@ -379,11 +361,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         }));
         setConversationHistory(historyForState);
 
-        console.log(
-          '📚 Loaded conversation history:',
-          conversationHistory.length,
-          'messages'
-        );
         return true;
       }
       return false;
@@ -409,11 +386,8 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
     }
   }, [isInitialized]);
 
-  console.log('messages', messages);
-
   // TODO: change to use clerk id or other id nad check where to use this
   const profileSessionId = `fp-${'user-' + Date.now()}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  console.log('profileSessionId', profileSessionId);
   const initializeProfileCollection = async () => {
     setIsTyping(true);
 
@@ -428,24 +402,18 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
     }
 
     try {
-      const response = await fetch('/api/financial-profile/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          // TODO: change to use clerk id
-          sessionId: profileSessionId,
-          step: 'personal-info',
-          currentData: {},
-          conversationHistory: [
-            {
-              role: 'user',
-              content:
-                'I want to create my financial profile and get started with the collection process.',
-            },
-          ],
-        }),
+      const response = await authorizedPost('/api/financial-profile/chat', {
+        // TODO: change to use clerk id
+        sessionId: profileSessionId,
+        step: 'personal-info',
+        currentData: {},
+        conversationHistory: [
+          {
+            role: 'user',
+            content:
+              'I want to create my financial profile and get started with the collection process.',
+          },
+        ],
       });
 
       // Check if response is ok before trying to parse JSON
@@ -475,12 +443,10 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
 
         // Process extracted data from initial response
         if (extractedData.userData) {
-          console.log('🎯 Initial user data received:', extractedData.userData);
           Object.assign(profileData, extractedData.userData);
         }
 
         if (extractedData.stepData) {
-          console.log('🔄 Initial step data received:', extractedData.stepData);
           if (
             extractedData.stepData.step &&
             extractedData.stepData.step !== currentStep
@@ -493,10 +459,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
         }
 
         if (extractedData.userInput) {
-          console.log(
-            '📝 Initial user input template:',
-            extractedData.userInput
-          );
           setCurrentUserInputTemplate(extractedData.userInput);
           setInputValue(extractedData.userInput);
         }
@@ -584,18 +546,16 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
     try {
       let botResponse = '';
 
-      const response = await fetch('/api/financial-profile/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          sessionId,
-          step: currentStep,
-          currentData: profileData,
-          conversationHistory: newConversationHistory,
-        }),
+      const response = await authorizedPost('/api/financial-profile/chat', {
+        sessionId,
+        step: currentStep,
+        currentData: profileData,
+        conversationHistory: newConversationHistory,
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
       const data = await response.json();
       botResponse = data.message;
@@ -626,10 +586,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
 
       // Process extracted data
       if (extractedData.userData) {
-        console.log(
-          '🎯 Complete profile data received:',
-          extractedData.userData
-        );
         // Update profile data with the complete user data
         Object.assign(profileData, extractedData.userData);
 
@@ -655,7 +611,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
       }
 
       if (extractedData.stepData) {
-        console.log('🔄 Step data received:', extractedData.stepData);
         // Update current step based on agent response
         if (
           extractedData.stepData.step &&
@@ -730,7 +685,6 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
       }
 
       if (extractedData.userInput) {
-        console.log('📝 User input template:', extractedData.userInput);
         // Set the template as the input value for easy filling
         setCurrentUserInputTemplate(extractedData.userInput);
         setInputValue(extractedData.userInput);
@@ -771,28 +725,29 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
     return (
       <div className='grid grid-cols-2 gap-4'>
         {/* Personal Info */}
-        {!!userData.personalInfo && typeof userData.personalInfo === 'object' && (
-          <div className='bg-white rounded-lg p-4 border border-gray-200'>
-            <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
-              <User className='w-4 h-4 text-blue-600' />
-              Personal Info
-            </h5>
-            <div className='space-y-1 text-sm'>
-              {Object.entries(
-                userData.personalInfo as Record<string, unknown>
-              ).map(([key, value]) => (
-                <div key={key} className='flex justify-between'>
-                  <span className='text-gray-600 capitalize'>
-                    {key.replace(/([A-Z])/g, ' $1')}:
-                  </span>
-                  <span className='font-medium text-gray-900'>
-                    {`${value || ''}`}
-                  </span>
-                </div>
-              ))}
+        {!!userData.personalInfo &&
+          typeof userData.personalInfo === 'object' && (
+            <div className='bg-white rounded-lg p-4 border border-gray-200'>
+              <h5 className='font-semibold text-gray-900 mb-3 flex items-center gap-2'>
+                <User className='w-4 h-4 text-blue-600' />
+                Personal Info
+              </h5>
+              <div className='space-y-1 text-sm'>
+                {Object.entries(
+                  userData.personalInfo as Record<string, unknown>
+                ).map(([key, value]) => (
+                  <div key={key} className='flex justify-between'>
+                    <span className='text-gray-600 capitalize'>
+                      {key.replace(/([A-Z])/g, ' $1')}:
+                    </span>
+                    <span className='font-medium text-gray-900'>
+                      {`${value || ''}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Income Summary */}
         {!!userData.incomes && Array.isArray(userData.incomes) && (
@@ -840,7 +795,11 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
                     {formatCurrency(
                       (userData.incomes as Record<string, unknown>[]).reduce(
                         (sum: number, income: Record<string, unknown>) =>
-                          sum + (Number(income.amount) || 0),
+                          sum +
+                          toMonthlyAmount(
+                            Number(income.amount) || 0,
+                            String(income.frequency ?? '')
+                          ),
                         0
                       )
                     )}
@@ -1294,11 +1253,7 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
                                   if (parsedRecords.length > 0) {
                                     const uploadSuccess =
                                       await uploadFinancialRecords();
-                                    if (uploadSuccess) {
-                                      console.log(
-                                        '✅ Financial records uploaded successfully'
-                                      );
-                                    } else {
+                                    if (!uploadSuccess) {
                                       console.error(
                                         '❌ Failed to upload financial records'
                                       );
@@ -1311,46 +1266,33 @@ const FinancialProfileCollection: React.FC<FinancialProfileCollectionProps> = ({
                                     setHasStartedFinancialReport(true);
                                     setIsGeneratingAnalysis(true);
 
-                                    const response = await fetch(
+                                    const response = await authorizedPost(
                                       '/api/financial-health',
                                       {
-                                        method: 'POST',
-                                        headers: {
-                                          'Content-Type': 'application/json',
-                                        },
-                                        body: JSON.stringify({
-                                          profileData: parsedData.userData,
-                                          userId: user?.id,
-                                          sessionId: actualSessionId,
-                                        }),
+                                        profileData: parsedData.userData,
+                                        userId: user?.id,
+                                        sessionId: actualSessionId,
                                       }
                                     );
 
+                                    if (!response.ok) {
+                                      throw new Error(
+                                        `HTTP error! status: ${response.status}`
+                                      );
+                                    }
+
                                     const result = await response.json();
-                                    console.log('📊 API Response:', result);
 
                                     if (result.message) {
                                       const reportData = parseTaggedData(
                                         result.message
                                       );
-                                      console.log('reportData==>', reportData);
                                       setFinancialHealthReport(
                                         reportData.reportData as Record<
                                           string,
                                           unknown
                                         >
                                       );
-                                      console.log(
-                                        '✅ Financial health report generated:',
-                                        result
-                                      );
-                                    } else {
-                                      console.log(
-                                        '⚠️ API succeeded but no structured report data available. Using narrative only.',
-                                        'Narrative length:',
-                                        result?.narrative?.length || 0
-                                      );
-                                      // Still proceed with the analysis panel even if we only have narrative
                                     }
 
                                     setTimeout(() => {

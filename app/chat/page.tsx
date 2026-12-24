@@ -6,9 +6,8 @@ import FinancialProfileCollection from '@/components/financial-profile-collectio
 export default function ChatPage() {
   const router = useRouter();
 
-  const handleComplete = (profileData: Record<string, unknown>) => {
+  const handleComplete = () => {
     // Handle completion - could navigate to dashboard or show success
-    console.log('Profile completed:', profileData);
     // For now, navigate back to home
     router.push('/');
   };

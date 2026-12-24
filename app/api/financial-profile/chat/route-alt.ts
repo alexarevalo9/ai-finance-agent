@@ -29,8 +29,6 @@ export async function POST(request: NextRequest) {
       ...conversationHistory,
     ];
 
-    console.log('==========>>>', messages);
-
     // Get response from the agent
     const response = await agent.stream(messages);
 

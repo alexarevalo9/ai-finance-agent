@@ -10,9 +10,7 @@ export class FinancialRecordsService {
       const fileExt = file.name.split('.').pop();
       const fileName = `${userId}/${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
 
-      console.log('🔄 Uploading file:', fileName, 'Size:', file.size, 'bytes');
-
-      const { data, error } = await supabase.storage
+      const { error } = await supabase.storage
         .from('records')
         .upload(fileName, file, {
           cacheControl: '3600',
@@ -24,14 +22,11 @@ export class FinancialRecordsService {
         throw new Error(`Upload failed: ${error.message}`);
       }
 
-      console.log('✅ File uploaded successfully:', data);
-
       // Get public URL
       const {
         data: { publicUrl },
       } = supabase.storage.from('records').getPublicUrl(fileName);
 
-      console.log('📂 File URL:', publicUrl);
       return publicUrl;
     } catch (error) {
       console.error('Error uploading file:', error);

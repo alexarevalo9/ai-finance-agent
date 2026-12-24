@@ -11,6 +11,10 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    // Logs could expose financial data.
+    rules: { "no-console": ["error", { allow: ["warn", "error"] }] },
+  },
 ];
 
 export default eslintConfig;

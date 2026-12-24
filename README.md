@@ -128,12 +128,15 @@ NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_client_id
 
 ### 4. Database Setup
 
-Run the Supabase migrations to set up your database schema:
+The schema, security policies and file storage are defined in `supabase/migrations/`. Apply them to your project with the Supabase CLI:
 
 ```bash
-# Apply migrations (run in Supabase dashboard or via CLI)
-# The migrations are located in supabase/migrations/
+npx supabase login
+npx supabase link --project-ref your_project_ref
+npx supabase db push
 ```
+
+Or run each file in the Supabase SQL editor, in numerical order.
 
 ### 5. Start Development Server
 
@@ -195,6 +198,8 @@ npm test
 The tests run with Vitest and need no API keys, because the model call is mocked. They cover:
 
 - **Calculations**: totals, debt-to-income ratio, savings rate, emergency fund, score, recommendations and projections, including the exact limits between ratings
+- **Income**: weekly, biweekly, semimonthly, quarterly and yearly amounts are converted to monthly
+- **API routes**: requests without a valid session are rejected before the model is called
 - **Report endpoint**: the numbers are calculated in code before the model is called, and the model's text can't change them
 
 GitHub Actions runs the linter, the tests and a production build on every pull request and every push to `main`.
@@ -228,6 +233,7 @@ All tables include Row Level Security (RLS) policies for data protection.
 
 - **Row Level Security (RLS)** - Database-level access control
 - **Supabase Auth** - Secure authentication system
+- **Protected API routes** - Requests that call the model need a valid session
 - **Service Role Keys** - Secure API operations
 - **Input Validation** - Client and server-side validation
 - **CSRF Protection** - Built-in Next.js security
