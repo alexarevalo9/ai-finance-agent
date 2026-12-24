@@ -1,5 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
+import { toMonthlyAmount } from '@/lib/income';
 
 const FinancialProfileInputSchema = z.object({
   personalInfo: z.object({
@@ -128,7 +129,7 @@ export function generateFinancialHealthReport(
 ) {
   // Calculate totals
   const totalMonthlyIncome = profile.incomes.reduce(
-    (sum, income) => sum + income.amount,
+    (sum, income) => sum + toMonthlyAmount(income.amount, income.frequency),
     0
   );
   const totalMonthlyExpenses = profile.expenses.reduce(

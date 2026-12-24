@@ -49,8 +49,19 @@ describe('totals', () => {
     });
   });
 
-  // Income is currently added as if every entry were monthly.
-  it.todo('converts yearly and weekly income to a monthly amount');
+  it('counts yearly and weekly income by its monthly amount', () => {
+    const { breakdown } = reportFor(
+      {},
+      {
+        incomes: [
+          { source: 'Salary', amount: 60000, frequency: 'yearly' },
+          { source: 'Tutoring', amount: 300, frequency: 'weekly' },
+        ],
+      }
+    );
+
+    expect(breakdown.totalMonthlyIncome).toBe(6300);
+  });
 });
 
 describe('metric thresholds', () => {
