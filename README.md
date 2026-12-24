@@ -182,8 +182,22 @@ ai-finance-agent/
 - `npm run build` - Build for production
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
+- `npm test` - Run the tests
 - `npm run dev:mastra` - Start Mastra AI development server
 - `npm run build:mastra` - Build Mastra AI agents
+
+## 🧪 Testing
+
+```bash
+npm test
+```
+
+The tests run with Vitest and need no API keys, because the model call is mocked. They cover:
+
+- **Calculations**: totals, debt-to-income ratio, savings rate, emergency fund, score, recommendations and projections, including the exact limits between ratings
+- **Report endpoint**: the numbers are calculated in code before the model is called, and the model's text can't change them
+
+GitHub Actions runs the linter, the tests and a production build on every pull request and every push to `main`.
 
 ## 🗄️ Database Schema
 
